@@ -9,4 +9,5 @@ load_dotenv(PROJECT_ROOT / ".env")
 GCP_PROJECT = os.environ["GCP_PROJECT"]
 LAKE_BUCKET = os.environ["LAKE_BUCKET"]
 SOURCE = "topcv"
+BQ_LOCATION = "us-central1"
 

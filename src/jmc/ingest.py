@@ -30,7 +30,12 @@ def build_records(pages: list[tuple[str, str]], ingest_date: date) -> list[dict]
                 continue
             seen.add(job_url)
             record = {k: (None if pd.isna(v) else v) for k, v in row.items()}
-            record.update(job_url=job_url, _source_file=source_file, _ingested_at=ingested_at)
+            record.update(
+                ingest_date=ingest_date.isoformat(),
+                job_url=job_url, 
+                _source_file=source_file, 
+                _ingested_at=ingested_at
+                )
             records.append(record)
     return records
 
