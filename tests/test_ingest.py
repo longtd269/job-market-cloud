@@ -30,6 +30,7 @@ def test_build_records_bo_trung_va_gan_metadata(monkeypatch):
     assert records[1]["salary"] is None                     # NaN -> null trong JSON
     assert records[1]["job_title"] == "Data Analyst"        # giữ tên cột gốc
     assert all(r["_ingested_at"] for r in records)
+    assert all(r["ingest_date"] == "2026-11-20" for r in records)
 
 
 def test_to_jsonl_mot_dong_mot_record_va_giu_tieng_viet():
