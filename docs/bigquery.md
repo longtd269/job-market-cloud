@@ -25,16 +25,14 @@ Bảng jobs_flat: 2,000,000 dòng, 532.66 MB
 - **Tối ưu hóa chi phí truy vấn:** Sử dụng phân vùng (Partitioning) và phân cụm (Clustering) giúp giảm đáng kể lượng dữ liệu quét (bytes scanned), từ đó tiết kiệm chi phí lưu trữ và xử lý trên BigQuery.
 - **Đảm bảo tính toàn vẹn dữ liệu thô:** Lưu trữ dữ liệu nguyên bản ở tầng `raw` với định dạng linh hoạt (như `JSON` hoặc `STRING` cho các trường dễ thay đổi) giúp tránh lỗi pipeline khi nguồn dữ liệu thay đổi cấu trúc đột ngột.
 - **Tách biệt rõ ràng các tầng dữ liệu:** Phân chia rạch ròi giữa dữ liệu thô (`raw`) và dữ liệu đã làm sạch (`staging`/`mart`) giúp dễ dàng truy vết lỗi (debugging) và tái xử lý (backfill) khi cần.
+- Tối thiểu 10MB mỗi bảng, LIMIT không giảm bytes. Cach query có cache sẽ là 0B
 
 ## Thiết kế bảng
 
 - **Lựa chọn thiết kế:**
-  - **Partitioning (Phân vùng):** Phân vùng theo ngày (`DAY`) dựa trên cột thời gian thu thập dữ liệu (`ingested_at`).
-  - **Clustering (Phân cụm):** Phân cụm theo các cột thường xuyên dùng để lọc hoặc gom nhóm như company,  job_title và address.
-  - **Chế độ ghi dữ liệu:** partition decorator và WRITE_TRUNCATE
+  - **Partitioning (Phân vùng):** Phân vùng theo ngày (`DAY`) dựa trên cột thời gian thu thập dữ liệu (`ingested_date`).
 - **Lý do lựa chọn:**
-  - **Giảm lượng dữ liệu quét:** Các truy vấn phân tích hoặc ETL thường chỉ lấy dữ liệu trong một khoảng ngày gần nhất; `Partitioning` theo `ingested_at` giúp BigQuery bỏ qua các phân vùng cũ không liên quan.
-  - **Tăng tốc độ lọc và định giá truy vấn chính xác:** `Clustering` theo company,  job_title và address, sắp xếp dữ liệu vật lý liền kề nhau, giúp các mệnh đề `WHERE` hoặc `GROUP BY` chạy nhanh hơn mà không tốn thêm chi phí quản lý như tạo thêm bảng phụ.
+  - **Giảm lượng dữ liệu quét:** Các truy vấn phân tích hoặc ETL thường chỉ lấy dữ liệu trong một khoảng ngày gần nhất; `Partitioning` theo `ingested_date` giúp BigQuery bỏ qua các phân vùng cũ không liên quan.
   - **An toàn cho việc khôi phục dữ liệu:** Ghi theo partition (WRITE_TRUNCATE) ở tầng `raw` đảm bảo không làm mất dữ liệu lịch sử nếu quá trình biến đổi ở tầng sau gặp sự cố.
 
 ## Bảng `raw.jobs`
