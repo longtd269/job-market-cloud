@@ -1,0 +1,13 @@
+jobpulse:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth                  # dùng ADC: đang impersonate sa-pipeline
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: staging               # dataset mặc định khi model không khai báo schema
+      location: us-central1
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 1000000000   # 1 GB, giống ~/.bigqueryrc

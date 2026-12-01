@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_topcv__jobs
+    description: >
+      Mỗi dòng là một tin tuyển dụng trong một ngày ingest. Đã đổi tên cột, trim,
+      tách thành phố. Chưa khử trùng giữa các ngày, chưa parse lương
+    columns:
+      - name: job_day_id
+        description: Khoá của model, hash của job_url + ingest_date.
+        data_tests: [unique, not_null]
+      - name: ingest_date
+        data_tests: [not_null]
+      - name: job_url
+        data_tests: [not_null]
+      - name: job_title
+        data_tests: [not_null]
+      - name: city_primary
+        description: Thành phố đầu tiên trong danh sách địa điểm của tin.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: salary_raw
+        description: Chuỗi lương gốc, ví dụ "Thoả thuận" hoặc "10 - 15 triệu".
