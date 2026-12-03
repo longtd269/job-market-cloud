@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         run(args.date)
     except RawNotReady as exc:
         logger.error("%s", exc)
-        return 2
+        return config.EXIT_NOT_READY
     except Exception:
         logger.exception("Load thất bại")
         return 1

@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         run(args.date)
     except LandingNotReady as exc:
         logger.error("%s", exc)
-        return 2
+        return config.EXIT_NOT_READY
     except Exception:
         logger.exception("Ingest thất bại")
         return 1

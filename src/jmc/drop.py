@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not files:
         logger.error("Không có file .html nào trong %s", args.dir)
-        return 2
+        return config.EXIT_NOT_READY
 
     prefix = landing_prefix(config.SOURCE, args.date)
     replace_prefix(storage.Client(project=config.GCP_PROJECT), config.LAKE_BUCKET, prefix, files)

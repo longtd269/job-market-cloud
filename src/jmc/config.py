@@ -11,3 +11,5 @@ LAKE_BUCKET = os.environ["LAKE_BUCKET"]
 SOURCE = "topcv"
 BQ_LOCATION = "us-central1"
 
+EXIT_NOT_READY = 75
+
