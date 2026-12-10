@@ -85,6 +85,5 @@ select
         else 'unparsed'
     end as salary_parse_status,
     updated_label_raw,
-    ingested_at,
-    1 as test_col
+    ingested_at
 from parsed
