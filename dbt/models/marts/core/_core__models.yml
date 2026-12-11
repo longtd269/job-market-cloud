@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: fct_job_postings
+    description: >
+      Một dòng cho mỗi tin tuyển dụng (job_url). Lương quy về triệu đồng.
+      Bảng chính của dashboard JobPulse.
+    columns:
+      - name: job_url
+        data_tests: [unique, not_null]
+      - name: company_key
+        description: Khoá nối sang dim_company. Null khi tin không có tên công ty.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: company_key
+      - name: job_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['intern', 'junior', 'senior', 'lead_manager', 'unspecified']
+      - name: salary_band
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Không công bố', '< 10 triệu', '10–20 triệu', '20–30 triệu', '30–50 triệu', '50+ triệu']
+      - name: salary_mid_trieu
+        description: >
+          Lương đại diện (triệu đồng/tháng). Có cả min và max thì lấy trung bình,
+          chỉ có một đầu thì lấy đầu đó. USD quy đổi theo var usd_to_vnd_trieu.
+      - name: is_active
+        description: Tin còn xuất hiện ở ngày dữ liệu mới nhất.
+        data_tests: [not_null]
+
+  - name: dim_company
+    description: Một dòng cho mỗi công ty có ít nhất một tin.
+    columns:
+      - name: company_key
+        data_tests: [unique, not_null]
+      - name: company_name
+        data_tests: [not_null]
+
+  - name: agg_jobs_daily_city
+    description: >
+      Một dòng cho mỗi (ngày, thành phố): số tin đang mở và số tin mới xuất hiện.
+      Dùng cho biểu đồ xu hướng theo ngày.
+    columns:
+      - name: ingest_date
+        data_tests: [not_null]
+      - name: n_open_jobs
+        data_tests: [not_null]
+
+exposures:
+  - name: jobpulse_dashboard
+    label: JobPulse – Thị trường việc làm
+    type: dashboard
+    maturity: low
+    url: https://lookerstudio.google.com/   # Bài 12: thay bằng link dashboard thật
+    description: Dashboard Looker Studio đọc các bảng marts.
+    depends_on:
+      - ref('fct_job_postings')
+      - ref('dim_company')
+      - ref('agg_jobs_daily_city')
+    owner:
+      name: Keng

@@ -10,6 +10,7 @@ clean-targets: ["target", "dbt_packages"]
 vars:
   raw_start_date: "2026-11-23"
   lookback_days: 3
+  usd_to_vnd_trieu: 0.026
 
 models:
   jobpulse:

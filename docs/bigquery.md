@@ -19,7 +19,6 @@ Bảng jobs_flat: 2,000,000 dòng, 532.66 MB
 | Q7    | Tháng + city, không cluster | 21.18 MB    | 22 MB        |                                                                                                                                                        |
 | Q8    | Tháng + city, có cluster    | 21.18 MB    | 21 MB        |                                                                                                                                                        |
 
-
 ## Rút ra
 
 - **Tối ưu hóa chi phí truy vấn:** Sử dụng phân vùng (Partitioning) và phân cụm (Clustering) giúp giảm đáng kể lượng dữ liệu quét (bytes scanned), từ đó tiết kiệm chi phí lưu trữ và xử lý trên BigQuery.
@@ -40,8 +39,6 @@ Bảng jobs_flat: 2,000,000 dòng, 532.66 MB
 - **Mục đích:** Lưu trữ dữ liệu tin tuyển dụng thô được thu thập từ các nguồn bên ngoài trước khi đưa vào bước làm sạch và chuẩn hóa.
 - **Cấu trúc bảng (Schema đề xuất):**
 
-
-
 | field name       | mode     | type      | description                                         |
 | ---------------- | -------- | --------- | --------------------------------------------------- |
 | ingest_date      | REQUIRED | DATE      | Ngày dữ liệu, trùng với ingest_date trên lake |
@@ -55,3 +52,13 @@ Bảng jobs_flat: 2,000,000 dòng, 532.66 MB
 | job_url          | REQUIRED | STRING    | link_description bỏ query string                   |
 | _source_file     |          | STRING    |                                                     |
 | _ingested_at     |          | TIMESTAMP |                                                     |
+
+
+| Bảng                       | Grain              | Số dòng | Kích thước | Partition                                 | Cluster | Xem xét lại khi                             |
+| --------------------------- | ------------------ | --------- | ------------- | ----------------------------------------- | ------- | --------------------------------------------- |
+| `raw.jobs`                | tin × ngày       | 4239      | 2075.1KB      | DAY`ingest_date`, bắt buộc lọc       | không  | —                                            |
+| `int_topcv__jobs_daily`   | tin × ngày       | 4239      | 1334.7KB      | DAY (đơn vị ghi đè của incremental) | không  | —                                            |
+| `fct_job_postings`        | tin                | 2412      | 719.0KB       | không                                    | không  | > 1 GB: cluster`city_primary`               |
+| `int_topcv__jobs_deduped` | tin                | 2412      | 637.0KB       | không                                    | không  | > 1 GB: cluste<br />`job_url, city_primary` |
+| `dim_company`             | công ty x job     | 1308      | 131.2KB       | không                                    | không  | —                                            |
+| `agg_jobs_daily_city`     | city x ngày x job | 75        | 2.7KB         | `DAY ingest_date`                       |         |                                               |

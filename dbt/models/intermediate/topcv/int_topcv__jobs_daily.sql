@@ -68,6 +68,13 @@ select
     ingest_date,
     job_url,
     job_title,
+    case
+        when regexp_contains(lower(job_title), r'intern|thực tập') then 'intern'
+        when regexp_contains(lower(job_title), r'fresher|junior') then 'junior'
+        when regexp_contains(lower(job_title), r'lead|trưởng|manager|quản lý|head') then 'lead_manager'
+        when regexp_contains(lower(job_title), r'senior|\bsr\b') then 'senior'
+        else 'unspecified'
+    end as job_level,
     company_name,
     city_primary,
     cities,
@@ -80,6 +87,7 @@ select
         when salary_unit = 'usd' then 'USD'
     end as salary_unit,
     case
+        when salary_text = 'không lương' then 'unpaid'
         when salary_text in ('thoả thuận', 'thỏa thuận') then 'negotiable'
         when salary_min is not null or salary_max is not null then 'parsed'
         else 'unparsed'

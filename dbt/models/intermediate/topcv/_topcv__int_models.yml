@@ -21,7 +21,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['parsed', 'negotiable', 'unparsed']
+                values: ['parsed', 'negotiable', 'unpaid', 'unparsed']
 
   - name: int_topcv__jobs_deduped
     description: >

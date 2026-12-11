@@ -28,6 +28,7 @@ select
     last_seen_date,
     days_seen,
     job_title,
+    job_level,
     company_name,
     city_primary,
     cities,
