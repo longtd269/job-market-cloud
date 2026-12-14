@@ -33,7 +33,10 @@ models:
         data_type: int64
       - name: job_level
         data_type: string
-        data_tests: [not_null]
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['intern', 'junior', 'senior', 'lead_manager', 'unspecified']
       - name: first_seen_date
         data_type: date
       - name: last_seen_date
