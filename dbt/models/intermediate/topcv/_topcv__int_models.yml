@@ -1,3 +1,42 @@
+version: 2
+
+models:
+  - name: int_topcv__jobs_daily
+    description: >
+      Một dòng cho mỗi tin trong mỗi ngày ingest, đã parse lương.
+      Incremental insert_overwrite theo ingest_date: mỗi lần chạy ghi đè lại vài partition gần nhất.
+    columns:
+      - name: job_day_id
+        data_tests: [unique, not_null]
+      - name: ingest_date
+        description: '{{ doc("ingest_date") }}'
+        data_tests: [not_null]
+      - name: job_level
+        data_type: string
+        data_tests: [not_null]
+      - name: salary_unit
+        description: VND_TRIEU (đơn vị triệu đồng) hoặc USD. Null khi không parse được.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['VND_TRIEU', 'USD']
+      - name: salary_parse_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['parsed', 'negotiable', 'unpaid', 'unparsed']
+
+  - name: int_topcv__jobs_deduped
+    description: >
+      Một dòng cho mỗi tin (job_url), lấy thuộc tính của ngày gần nhất,
+      kèm ngày thấy lần đầu, lần cuối và số ngày xuất hiện.
+    columns:
+      - name: job_url
+        data_tests: [unique, not_null]
+      - name: days_seen
+        data_tests: [not_null]
+
 unit_tests:
   - name: test_salary_parsing
     description: Các dạng chuỗi lương TopCV phải parse đúng min, max, đơn vị và trạng thái.
@@ -44,3 +83,4 @@ unit_tests:
         - {job_day_id: c, job_level: senior}
         - {job_day_id: d, job_level: lead_manager}
         - {job_day_id: e, job_level: unspecified}
+    
