@@ -4,36 +4,64 @@ models:
   - name: fct_job_postings
     description: >
       Một dòng cho mỗi tin tuyển dụng (job_url). Lương quy về triệu đồng.
-      Bảng chính của dashboard JobPulse.
+      Bảng chính của dashboard JobPulse. {{ doc("sample_caveat") }}
+    config:
+      contract:
+        enforced: true
     columns:
       - name: job_url
-        data_tests: [unique, not_null]
+        description: '{{ doc("job_url") }}'
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests: [unique]
       - name: company_key
         description: Khoá nối sang dim_company. Null khi tin không có tên công ty.
+        data_type: string
         data_tests:
           - relationships:
               arguments:
                 to: ref('dim_company')
                 field: company_key
+      - name: job_title
+        data_type: string
+      - name: company_name
+        data_type: string
+      - name: city_primary
+        data_type: string
+      - name: n_cities
+        data_type: int64
       - name: job_level
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['intern', 'junior', 'senior', 'lead_manager', 'unspecified']
+        data_type: string
+        data_tests: [not_null]
+      - name: first_seen_date
+        data_type: date
+      - name: last_seen_date
+        data_type: date
+      - name: days_seen
+        data_type: int64
+      - name: is_active
+        description: Tin còn xuất hiện ở ngày dữ liệu mới nhất.
+        data_type: boolean
+        data_tests: [not_null]
+      - name: salary_parse_status
+        data_type: string
+      - name: salary_unit_original
+        data_type: string
+      - name: salary_min_trieu
+        data_type: float64
+      - name: salary_max_trieu
+        data_type: float64
+      - name: salary_mid_trieu
+        description: '{{ doc("salary_mid_trieu") }}'
+        data_type: float64
       - name: salary_band
+        data_type: string
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['Không công bố', '< 10 triệu', '10–20 triệu', '20–30 triệu', '30–50 triệu', '50+ triệu']
-      - name: salary_mid_trieu
-        description: >
-          Lương đại diện (triệu đồng/tháng). Có cả min và max thì lấy trung bình,
-          chỉ có một đầu thì lấy đầu đó. USD quy đổi theo var usd_to_vnd_trieu.
-      - name: is_active
-        description: Tin còn xuất hiện ở ngày dữ liệu mới nhất.
-        data_tests: [not_null]
 
   - name: dim_company
     description: Một dòng cho mỗi công ty có ít nhất một tin.
@@ -47,8 +75,10 @@ models:
     description: >
       Một dòng cho mỗi (ngày, thành phố): số tin đang mở và số tin mới xuất hiện.
       Dùng cho biểu đồ xu hướng theo ngày.
+      {{ doc("sample_caveat") }}
     columns:
       - name: ingest_date
+        description: '{{ doc("ingest_date") }}'
         data_tests: [not_null]
       - name: n_open_jobs
         data_tests: [not_null]

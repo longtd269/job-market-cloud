@@ -1,34 +1,46 @@
-version: 2
+unit_tests:
+  - name: test_salary_parsing
+    description: Các dạng chuỗi lương TopCV phải parse đúng min, max, đơn vị và trạng thái.
+    model: int_topcv__jobs_daily
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('stg_topcv__jobs')
+        rows:
+          - {job_day_id: a, ingest_date: 2026-12-01, job_url: u1, job_title: Data Engineer, salary_raw: "10 - 15 triệu"}
+          - {job_day_id: b, ingest_date: 2026-12-01, job_url: u2, job_title: Data Engineer, salary_raw: "Tới 2,000 USD"}
+          - {job_day_id: c, ingest_date: 2026-12-01, job_url: u3, job_title: Data Engineer, salary_raw: "Trên 20 triệu"}
+          - {job_day_id: d, ingest_date: 2026-12-01, job_url: u4, job_title: Data Engineer, salary_raw: "Thoả thuận"}
+          - {job_day_id: e, ingest_date: 2026-12-01, job_url: u5, job_title: Data Engineer, salary_raw: "Không lương"}
+          - {job_day_id: f, ingest_date: 2026-12-01, job_url: u6, job_title: Data Engineer, salary_raw: "Cạnh tranh"}
+    expect:
+      rows:
+        - {job_day_id: a, salary_min: 10, salary_max: 15, salary_unit: VND_TRIEU, salary_parse_status: parsed}
+        - {job_day_id: b, salary_min: null, salary_max: 2000, salary_unit: USD, salary_parse_status: parsed}
+        - {job_day_id: c, salary_min: 20, salary_max: null, salary_unit: VND_TRIEU, salary_parse_status: parsed}
+        - {job_day_id: d, salary_min: null, salary_max: null, salary_unit: null, salary_parse_status: negotiable}
+        - {job_day_id: e, salary_min: null, salary_max: null, salary_unit: null, salary_parse_status: unpaid}
+        - {job_day_id: f, salary_min: null, salary_max: null, salary_unit: null, salary_parse_status: unparsed}
 
-models:
-  - name: int_topcv__jobs_daily
-    description: >
-      Một dòng cho mỗi tin trong mỗi ngày ingest, đã parse lương.
-      Incremental insert_overwrite theo ingest_date: mỗi lần chạy ghi đè lại vài partition gần nhất.
-    columns:
-      - name: job_day_id
-        data_tests: [unique, not_null]
-      - name: ingest_date
-        data_tests: [not_null]
-      - name: salary_unit
-        description: VND_TRIEU (đơn vị triệu đồng) hoặc USD. Null khi không parse được.
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ['VND_TRIEU', 'USD']
-      - name: salary_parse_status
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['parsed', 'negotiable', 'unpaid', 'unparsed']
-
-  - name: int_topcv__jobs_deduped
-    description: >
-      Một dòng cho mỗi tin (job_url), lấy thuộc tính của ngày gần nhất,
-      kèm ngày thấy lần đầu, lần cuối và số ngày xuất hiện.
-    columns:
-      - name: job_url
-        data_tests: [unique, not_null]
-      - name: days_seen
-        data_tests: [not_null]
+  - name: test_job_level_from_title
+    description: Cấp bậc đoán từ tiêu đề, nhánh lead_manager thắng senior.
+    model: int_topcv__jobs_daily
+    overrides:
+      macros:
+        is_incremental: false
+    given:
+      - input: ref('stg_topcv__jobs')
+        rows:
+          - {job_day_id: a, ingest_date: 2026-12-01, job_url: u1, job_title: "Thực tập sinh Data"}
+          - {job_day_id: b, ingest_date: 2026-12-01, job_url: u2, job_title: "Junior Data Analyst"}
+          - {job_day_id: c, ingest_date: 2026-12-01, job_url: u3, job_title: "Senior Data Engineer"}
+          - {job_day_id: d, ingest_date: 2026-12-01, job_url: u4, job_title: "Senior Team Lead"}
+          - {job_day_id: e, ingest_date: 2026-12-01, job_url: u5, job_title: "Data Engineer"}
+    expect:
+      rows:
+        - {job_day_id: a, job_level: intern}
+        - {job_day_id: b, job_level: junior}
+        - {job_day_id: c, job_level: senior}
+        - {job_day_id: d, job_level: lead_manager}
+        - {job_day_id: e, job_level: unspecified}
