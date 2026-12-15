@@ -25,6 +25,10 @@ Bảng jobs_flat: 2,000,000 dòng, 532.66 MB
 - **Đảm bảo tính toàn vẹn dữ liệu thô:** Lưu trữ dữ liệu nguyên bản ở tầng `raw` với định dạng linh hoạt (như `JSON` hoặc `STRING` cho các trường dễ thay đổi) giúp tránh lỗi pipeline khi nguồn dữ liệu thay đổi cấu trúc đột ngột.
 - **Tách biệt rõ ràng các tầng dữ liệu:** Phân chia rạch ròi giữa dữ liệu thô (`raw`) và dữ liệu đã làm sạch (`staging`/`mart`) giúp dễ dàng truy vết lỗi (debugging) và tái xử lý (backfill) khi cần.
 
+## Kích thước các bảng (đo ngày 2026-12-07)
+
+
+
 | Bảng                       | Grain         | Số dòng | Kích thước | Partition                                 | Cluster | Xem xét lại khi                              |
 | --------------------------- | ------------- | --------- | ------------- | ----------------------------------------- | ------- | ---------------------------------------------- |
 | `raw.jobs`                | tin × ngày  | 4239      | 2075.1KB      | DAY`ingest_date`, bắt buộc lọc       | không  | —                                             |
@@ -33,8 +37,6 @@ Bảng jobs_flat: 2,000,000 dòng, 532.66 MB
 | `int_topcv__jobs_deduped` | tin           | 2412      | 637.0KB       | không                                    | không  | > 1 GB: cluster<br />`job_url, city_primary` |
 | `dim_company`             | một công ty | 1308      | 131.2KB       | không                                    | không  | —                                             |
 | `agg_jobs_daily_city`     | city x ngày  | 75        | 2.7KB         | `DAY ingest_date`                       |         |                                                |
-
-
 
 ## Bảng `raw.jobs`
 

@@ -14,10 +14,10 @@ models:
       - name: job_level
         data_type: string
         data_tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: ['intern', 'junior', 'senior', 'lead_manager', 'unspecified']
-        data_tests: [not_null]
       - name: salary_unit
         description: VND_TRIEU (đơn vị triệu đồng) hoặc USD. Null khi không parse được.
         data_tests:
