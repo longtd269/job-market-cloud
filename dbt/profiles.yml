@@ -11,3 +11,13 @@ jobpulse:
       priority: interactive
       job_execution_timeout_seconds: 300
       maximum_bytes_billed: 1000000000   # 1 GB, giống ~/.bigqueryrc
+    vm:
+      type: bigquery
+      method: oauth                  # ADC trên VM: metadata server, SA gắn vào máy
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: staging
+      location: us-central1
+      threads: 2                     # e2-micro chỉ có 1 GB RAM
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      maximum_bytes_billed: 1000000000  

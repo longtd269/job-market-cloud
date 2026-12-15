@@ -15,7 +15,7 @@ fi
 
 # 2. Gói hệ thống
 sudo apt-get update -y
-sudo apt-get install -y git python3-venv python3-pip
+sudo apt-get install -y git python3-venv python3-pip time
 
 # 3. Code
 if [ -d "$APP_DIR/.git" ]; then
