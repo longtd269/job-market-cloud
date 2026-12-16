@@ -65,12 +65,12 @@ Target `vm` trong `dbt/profiles.yml` giống `dev` nhưng có `threads: 2`, vì 
 
 ## Số đo (2026-12-15, data ngày 2026-12-15)
 
-| Bước                    | Thời gian      | RAM tối đa | Exit code |
-| ------------------------- | --------------- | ------------ | --------- |
-| `jmc.ingest`            | 24.8 s          | ~314 MB      | TODO      |
-| `jmc.load`              | 5.8 s           | ~151 MB      | TODO      |
-| `dbt build --target vm` | 37.2 s          | ~261 MB      | TODO      |
-| **Tổng**           | **~68 s** |              |           |
+| Bước                    | Thời gian      | RAM tối đa | Exit code      |
+| ------------------------- | --------------- | ------------ | -------------- |
+| `jmc.ingest`            | 24.8 s          | ~314 MB      | Exit staus: 0  |
+| `jmc.load`              | 5.8 s           | ~151 MB      | Exit staus: 0  |
+| `dbt build --target vm` | 37.2 s          | ~261 MB      | Exit staus: 0  |
+| **Tổng**           | **~68 s** |              |                |
 
 Đo bằng `/usr/bin/time -v` (gói `time`). Bước tốn RAM nhất là ingest, do parse HTML bằng BeautifulSoup và dựng bảng bằng pandas trong bộ nhớ. RAM của bước này tăng theo số file HTML mỗi ngày. Nếu crawler lấy nhiều trang hơn, đây là bước chạm trần 1 GB đầu tiên.
 

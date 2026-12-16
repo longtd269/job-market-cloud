@@ -21,7 +21,11 @@ gcloud compute instances create "$VM" \
   --labels=app=jobpulse,env=dev
 
 # Rule cho IAP
-gcloud compute firewall-rules create allow-ssh-from-iap --network=default --direction=INGRESS --action=allow --rules=tcp:22 --source-ranges=35.235.240.0/20
+gcloud compute firewall-rules describe allow-ssh-from-iap >/dev/null 2>&1 || \
+  gcloud compute firewall-rules create allow-ssh-from-iap --network=default \
+    --direction=INGRESS --action=allow --rules=tcp:22 --source-ranges=35.235.240.0/20gcloud compute firewall-rules describe allow-ssh-from-iap >/dev/null 2>&1 || \
+  gcloud compute firewall-rules create allow-ssh-from-iap --network=default \
+    --direction=INGRESS --action=allow --rules=tcp:22 --source-ranges=35.235.240.0/20
 
 # Gỡ rule mở cho cả Internet
-gcloud compute firewall-rules delete default-allow-ssh
+gcloud compute firewall-rules delete default-allow-ssh --quiet 2>/dev/null || true
