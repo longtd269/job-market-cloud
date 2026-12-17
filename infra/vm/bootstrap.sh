@@ -17,6 +17,11 @@ fi
 sudo apt-get update -y
 sudo apt-get install -y git python3-venv python3-pip time
 
+#Set time zone Vietnam
+sudo timedatectl set-timezone Asia/Ho_Chi_Minh
+sudo systemctl restart cron
+(crontab -l 2>/dev/null | grep -v run_pipeline; echo "5 20-23 * * * $APP_DIR/scripts/run_pipeline.sh") | crontab -
+
 # 3. Code
 if [ -d "$APP_DIR/.git" ]; then
   git -C "$APP_DIR" pull --ff-only

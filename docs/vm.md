@@ -106,3 +106,17 @@ Các lệnh sau đều bị từ chối, đúng như thiết kế:
 - `gcloud compute instances list`: SA không có quyền Compute.
 
 Ai vào được máy này thì dùng được đúng các quyền của `sa-pipeline`: đọc ghi lake và 4 dataset pipeline, không hơn.
+
+## Lịch chạy và cảnh báo
+
+Cron chạy mỗi giờ từ 20:05 đến 23:05 giờ VN. Log sẽ ở `/.jmc/logs/` và cờ (state) ở `/.jmc/state/`
+
+🟢 Chạy thành công.
+
+🟡 Chưa có dữ liệu, Local cần crawl và drop lên landing.
+
+🔴 Lỗi cần đọc log, sửa, xoá cờ nếu cần, chạy lại.
+
+Cách chạy lại một ngày cũ (backfill): `scripts/run_pipeline.sh 2026-12-14`.
+
+Webhook nằm ở Secret Manager tên `discord-webhook`. Đổi webhook bằng `gcloud secrets versions add`.
